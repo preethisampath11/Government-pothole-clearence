@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pothole Detection System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <h1>Pothole Detection</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li id="nav-report"><a href="report.html">Report Pothole</a></li>
+                <li id="nav-login"><a href="admin-login.html">Official Login</a></li>
+                <li id="nav-dashboard" style="display: none;"><a href="dashboard.html">Dashboard</a></li>
+                <li id="nav-logout" style="display: none;"><a href="#" id="logout-btn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container">
+            <h2>Help Us Fix Our Roads</h2>
+            <p>Report potholes and help improve road safety in your area</p>
+            <div class="hero-buttons">
+                <a href="report.html" class="btn btn-primary">Report a Pothole</a>
+                <a href="admin-login.html" class="btn btn-secondary">Official Dashboard</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <h3>Why Report?</h3>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"></div>
+                    <h4>Location Tracking</h4>
+                    <p>Precise GPS coordinates help authorities prioritize repairs</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"></div>
+                    <h4>Image Analysis</h4>
+                    <p>AI automatically analyzes severity of reported potholes</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"></div>
+                    <h4>Real-Time Updates</h4>
+                    <p>Track repair progress with live status updates</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"></div>
+                    <h4>Community Driven</h4>
+                    <p>Together we can keep our roads safe</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="container">
+            <div class="stat-box">
+                <h3 id="totalReports">0</h3>
+                <p>Reports Submitted</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="resolvedReports">0</h3>
+                <p>Potholes Fixed</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="inProgressReports">0</h3>
+                <p>In Progress</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Pothole Detection System. All rights reserved.</p>
+            <p>Powered by AI-based road damage detection</p>
+        </div>
+    </footer>
+
+    <script src="js/report.js"></script>
+    <script>
+        // ===== NAVBAR MANAGEMENT =====
+        
+        function updateNavbar() {
+            const token = localStorage.getItem('token');
+            const navReport = document.getElementById('nav-report');
+            const navLogin = document.getElementById('nav-login');
+            const navDashboard = document.getElementById('nav-dashboard');
+            const navLogout = document.getElementById('nav-logout');
+            
+            if (token) {
+                navReport.style.display = 'none';
+                navLogin.style.display = 'none';
+                navDashboard.style.display = 'block';
+                navLogout.style.display = 'block';
+            } else {
+                navReport.style.display = 'block';
+                navLogin.style.display = 'block';
+                navDashboard.style.display = 'none';
+                navLogout.style.display = 'none';
+            }
+        }
+        
+        // Setup logout handler
+        function setupLogoutHandler() {
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Logging out...');
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('access_token');
+                    localStorage.removeItem('username');
+                    window.location.href = 'index.html';
+                });
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('index.html: Page loaded');
+            updateNavbar();
+            setupLogoutHandler();
+            loadStats();
+        });
+    </script>
+
+    <script>
+        // ===== STATISTICS =====
+        
+        // Load stats on home page
+        async function loadStats() {
+            try {
+                const response = await fetch('http://localhost:8000/reports');
+                
+                if (response.ok) {
+                    const reports = await response.json();
+                    const total = reports.length;
+                    const resolved = reports.filter(r => r.status === 'Resolved').length;
+                    const inProgress = reports.filter(r => r.status === 'In Progress').length;
+                    
+                    document.getElementById('totalReports').textContent = total;
+                    document.getElementById('resolvedReports').textContent = resolved;
+                    document.getElementById('inProgressReports').textContent = inProgress;
+                }
+            } catch (error) {
+                console.log('Stats not available yet');
+            }
+        }
+        
+        loadStats();
+        // Refresh stats every 30 seconds
+        setInterval(loadStats, 30000);
+    </script>
+</body>
+</html>

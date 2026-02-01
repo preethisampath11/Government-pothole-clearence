@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Dashboard - Pothole Detection System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map {
+            height: 500px;
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <h1>Pothole Detection</h1>
+            </div>
+            <div class="nav-right">
+                <span id="userGreeting" class="user-greeting"></span>
+                <a href="#" id="logout-btn" class="btn btn-secondary" style="text-decoration: none; cursor: pointer;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container dashboard-container">
+        <div class="dashboard-header">
+            <h2>Official Dashboard</h2>
+            <p>Manage and track pothole reports</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Total Reports</h4>
+                <h3 id="statTotal">0</h3>
+            </div>
+            <div class="stat-card">
+                <h4>Pending</h4>
+                <h3 id="statPending" style="color: #ff9800;">0</h3>
+            </div>
+            <div class="stat-card">
+                <h4>In Progress</h4>
+                <h3 id="statInProgress" style="color: #2196F3;">0</h3>
+            </div>
+            <div class="stat-card">
+                <h4>Resolved</h4>
+                <h3 id="statResolved" style="color: #4CAF50;">0</h3>
+            </div>
+        </div>
+
+        <div class="filters-section">
+            <h3>Filter Reports</h3>
+            <div class="filters">
+                <input type="text" id="searchInput" placeholder="Search by area..." class="filter-input">
+                <select id="statusFilter" class="filter-input">
+                    <option value="">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+                <select id="severityFilter" class="filter-input">
+                    <option value="">All Severity</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <h3>Report Locations</h3>
+            <div id="map"></div>
+        </div>
+
+        <div class="reports-section">
+            <h3>All Reports</h3>
+            <div id="reportsTable" class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Area</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Confidence</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 20px;">Loading reports...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="reportDetailModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close" id="closeModal">&times;</span>
+                <h2>Report Details</h2>
+                <div id="reportDetails"></div>
+                <div class="modal-actions">
+                    <select id="statusUpdate" class="filter-input">
+                        <option value="">Update Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                    <button class="btn btn-primary" id="updateStatusBtn">Update Status</button>
+                    <button class="btn btn-secondary" id="closeDetailBtn">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Pothole Detection System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

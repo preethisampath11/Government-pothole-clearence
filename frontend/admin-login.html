@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Login - Pothole Detection System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <h1>Pothole Detection</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li id="nav-report" style="display: none;"><a href="report.html">Report Pothole</a></li>
+                <li id="nav-login"><a href="admin-login.html" class="active">Official Login</a></li>
+                <li id="nav-dashboard" style="display: none;"><a href="dashboard.html">Dashboard</a></li>
+                <li id="nav-logout" style="display: none;"><a href="#" id="logout-btn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container login-container">
+        <div class="login-wrapper">
+            <div class="login-box">
+                <h2>Official Login</h2>
+                <p class="subtitle">Access the pothole management dashboard</p>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" required placeholder="Enter your username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required placeholder="Enter your password">
+                    </div>
+
+                    <div id="errorMessage" class="message message-error" style="display: none;">
+                        Invalid username or password. Please try again.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Login</button>
+                </form>
+
+                <div class="divider">OR</div>
+
+                <div class="registration-section">
+                    <p>Don't have an account?</p>
+                    <button type="button" class="btn btn-secondary btn-block" id="registerToggle">Create Official Account</button>
+                </div>
+            </div>
+
+            <div class="register-box" id="registerBox" style="display: none;">
+                <h2>Create Official Account</h2>
+                <p class="subtitle">Register as a city official</p>
+
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="regUsername">Username</label>
+                        <input type="text" id="regUsername" name="username" required placeholder="Choose a username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" name="password" required placeholder="Create a strong password">
+                        <small>Minimum 6 characters</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regRole">Account Type</label>
+                        <select id="regRole" name="role" required>
+                            <option value="">Select account type</option>
+                            <option value="official">City Official</option>
+                            <option value="citizen">Citizen Reporter</option>
+                        </select>
+                    </div>
+
+                    <div id="registerErrorMessage" class="message message-error" style="display: none;">
+                        Registration failed. Username may already exist.
+                    </div>
+
+                    <div id="registerSuccessMessage" class="message message-success" style="display: none;">
+                        Account created successfully! You can now login.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="registerBtn">Create Account</button>
+                    <button type="button" class="btn btn-secondary btn-block" id="backToLogin">Back to Login</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="login-info">
+            <h3>Official Dashboard Features</h3>
+            <ul>
+                <li>View all pothole reports on interactive map</li>
+                <li>Filter by severity, location, and status</li>
+                <li>Update repair status</li>
+                <li>View AI-generated severity analysis</li>
+                <li>Track completion metrics</li>
+                <li>Export reports and statistics</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Pothole Detection System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/admin-login.js"></script>
+</body>
+</html>

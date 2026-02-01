@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-container {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 3px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #1976D2;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Backend Connection Test</h1>
+    <p>Use these tests to verify the backend is properly connected.</p>
+
+    <div class="test-container">
+        <h2>1. Health Check</h2>
+        <p>Test if backend is responding</p>
+        <button onclick="testHealth()">Test Health Check</button>
+        <div id="healthStatus"></div>
+    </div>
+
+    <div class="test-container">
+        <h2>2. Register User</h2>
+        <p>Create a test official account</p>
+        <input type="text" id="regUsername" placeholder="Username" value="testuser">
+        <input type="password" id="regPassword" placeholder="Password" value="password123">
+        <button onclick="testRegister()">Register</button>
+        <div id="registerStatus"></div>
+    </div>
+
+    <div class="test-container">
+        <h2>3. Login</h2>
+        <p>Login with the account created above</p>
+        <input type="text" id="loginUsername" placeholder="Username" value="testuser">
+        <input type="password" id="loginPassword" placeholder="Password" value="password123">
+        <button onclick="testLogin()">Login</button>
+        <div id="loginStatus"></div>
+    </div>
+
+    <div class="test-container">
+        <h2>4. Get Reports</h2>
+        <p>Fetch reports from admin endpoint (requires login first)</p>
+        <button onclick="testGetReports()">Get Reports</button>
+        <div id="reportsStatus"></div>
+        <pre id="reportsData"></pre>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        async function testHealth() {
+            const el = document.getElementById('healthStatus');
+            el.innerHTML = '<div class="info">Testing...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.status === 200) {
+                    const data = await response.json();
+                    el.innerHTML = `<div class="success">Backend connected!</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    console.log('Backend connected');
+                } else {
+                    el.innerHTML = `<div class="error">Backend returned status ${response.status}</div>`;
+                }
+            } catch (error) {
+                el.innerHTML = `<div class="error">Cannot reach backend at ${API_BASE}</div><p>${error.message}</p>`;
+            }
+        }
+
+        async function testRegister() {
+            const el = document.getElementById('registerStatus');
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            
+            if (!username || !password) {
+                el.innerHTML = '<div class="error">Please fill in username and password</div>';
+                return;
+            }
+
+            el.innerHTML = '<div class="info">Registering...</div>';
+
+            try {
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('password', password);
+                formData.append('role', 'official');
+
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    el.innerHTML = `<div class="success">User registered successfully</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    el.innerHTML = `<div class="error">Registration failed</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                }
+            } catch (error) {
+                el.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testLogin() {
+            const el = document.getElementById('loginStatus');
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!username || !password) {
+                el.innerHTML = '<div class="error">Please fill in username and password</div>';
+                return;
+            }
+
+            el.innerHTML = '<div class="info">Logging in...</div>';
+
+            try {
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('password', password);
+
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    localStorage.setItem('token', data.access_token);
+                    localStorage.setItem('access_token', data.access_token);
+                    localStorage.setItem('username', username);
+                    el.innerHTML = `<div class="success">Login successful! Token saved to localStorage</div><pre>Token (first 50 chars): ${data.access_token.substring(0, 50)}...</pre>`;
+                } else {
+                    el.innerHTML = `<div class="error">Login failed</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                }
+            } catch (error) {
+                el.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testGetReports() {
+            const el = document.getElementById('reportsStatus');
+            const dataEl = document.getElementById('reportsData');
+            const token = localStorage.getItem('token') || localStorage.getItem('access_token');
+
+            if (!token) {
+                el.innerHTML = '<div class="error">No token found. Please login first.</div>';
+                return;
+            }
+
+            el.innerHTML = '<div class="info">Loading reports...</div>';
+            dataEl.innerHTML = '';
+
+            try {
+                const response = await fetch(`${API_BASE}/reports`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    el.innerHTML = `<div class="success">Loaded ${data.length} reports</div>`;
+                    dataEl.innerHTML = JSON.stringify(data, null, 2);
+                } else {
+                    el.innerHTML = `<div class="error">Failed to load reports</div>`;
+                    dataEl.innerHTML = JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                el.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Auto-run health check on page load
+        window.addEventListener('load', testHealth);
+    </script>
+</body>
+</html>
